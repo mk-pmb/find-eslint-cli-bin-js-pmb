@@ -1,41 +1,37 @@
 %YAML 1.1
 # ^-- ATTN: [2019-12-31] If you use a later version, Github will fail
 #     with a bogus error message "You have an error in your yaml syntax".
-# -*- coding: UTF-8, tab-width: 4 -*-
+# -*- coding: UTF-8, tab-width: 2 -*-
 ---
 
+name: '☂️ CI tests'
+
 on:
-    push:
-        branches:
-            -   '*'
+  push:
+    branches:
+      - '*'
+  workflow_dispatch:
 
 jobs:
-    job_npm_test:
-        runs-on: ubuntu-latest
-        strategy:
-            matrix:
-                ver:
-                  - { node:  8 }
-                  - { node: 16 }
-                  - { node: 20 }
+  job_npm_test:
+    runs-on: ubuntu-latest
 
-        env:
-            nodejs_version: ${{ matrix.ver.node }}
+    strategy:
+      matrix:
+        node-version:
+          - 24
 
-        steps:
-          - uses: actions/checkout@v4
-          - uses: mk-pmb/github-ci-util-2405-pmb/act/install@experimental
-            with:
-                nodejs_version: ${{ matrix.ver.node }}
+    env:
+      nodejs_version: ${{ matrix.ver.node }}
 
-          - run: ghciu npm install .
+    steps:
+      - uses: actions/checkout@v6
+      - uses: mk-pmb/github-ci-util-2405-pmb/act/install@experimental
+        with:
+          nodejs_version: ${{ matrix.node-version }}
 
-          - run: ghciu ./.github/adjust_ci_for_ancient_nodejs.sh
-            if: 'fromJSON(matrix.ver.node) < 12'
-
-          - name: npm test
-            run: >
-                ghciu npm test &> >(ghciu-stepsumm-dump-textblock)
+      - run: ghciu npm install .
+      - run: ghciu npm test
 
 
 ...
